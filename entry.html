@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TYCOON INC - Data Entry</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #0f172a);
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.5px; }
+    .nav-btn {
+      background: var(--accent);
+      color: #064e3b;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 1rem; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="date"], input[type="number"], input[type="month"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+    .total-preview {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px dashed var(--border);
+    }
+    .total-preview span:last-child { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: var(--card-alt); color: var(--text); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); font-size: 0.85rem; padding: 10px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-edit { background: rgba(59, 130, 246, 0.2); color: #93c5fd; padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; margin-right: 4px; }
+    .io-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .table-wrap { overflow-x: auto; max-height: 440px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { position: sticky; top: 0; background: var(--card); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #064e3b;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TYCOON INC &bull; Entry</h1>
+    <a href="tycoon-inc-report.html" class="nav-btn">Read Report &rarr;</a>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>
+        <span id="formTitle">Add / Edit Daily Entry</span>
+        <span id="recordCountBadge" style="font-size:0.78rem; color:var(--muted);"></span>
+      </h2>
+      <form id="entryForm">
+        <div class="form-grid">
+          <div class="full">
+            <label for="entryDate">Date</label>
+            <input type="date" id="entryDate" required />
+          </div>
+          <div>
+            <label for="dayVal">Day Amount</label>
+            <input type="number" id="dayVal" min="0" step="any" placeholder="0" required />
+          </div>
+          <div>
+            <label for="nightVal">Night Amount</label>
+            <input type="number" id="nightVal" min="0" step="any" placeholder="0" required />
+          </div>
+          <div class="full total-preview">
+            <span>Calculated Total</span>
+            <span id="liveTotal">0</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" id="saveBtn">Save Entry</button>
+          <button type="button" class="btn-secondary" id="clearBtn">Clear / New</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Shared Data Sync (Export / Import)</h2>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+        Both HTML files automatically share browser storage (<code>tycoon_inc_data_v1</code>) on this device. Use Export/Import to move data across devices or back up.
+      </p>
+      <div class="io-grid">
+        <button type="button" class="btn-outline" onclick="exportJSON()">Export JSON</button>
+        <button type="button" class="btn-outline" onclick="exportCSV()">Export CSV</button>
+        <button type="button" class="btn-outline" onclick="document.getElementById('importFile').click()">Import File</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,.csv" style="display:none" onchange="importData(event)" />
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Records Log</span>
+        <input type="month" id="filterMonth" style="width:auto; padding:6px 10px; font-size:0.82rem;" />
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th class="num">Day</th>
+              <th class="num">Night</th>
+              <th class="num">Total</th>
+              <th style="text-align:right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    const STORAGE_KEY = 'tycoon_inc_data_v1';
+    const INITIAL_DATA = [{"date":"2026-01-01","day":300,"night":2000},{"date":"2026-01-02","day":600,"night":2400},{"date":"2026-01-03","day":400,"night":2700},{"date":"2026-01-04","day":400,"night":1600},{"date":"2026-01-05","day":500,"night":2000},{"date":"2026-01-06","day":700,"night":2000},{"date":"2026-01-07","day":600,"night":1550},{"date":"2026-01-08","day":700,"night":2300},{"date":"2026-01-09","day":600,"night":2000},{"date":"2026-01-10","day":400,"night":4600},{"date":"2026-01-11","day":500,"night":1700},{"date":"2026-01-12","day":600,"night":1700},{"date":"2026-01-13","day":700,"night":1700},{"date":"2026-01-14","day":600,"night":2600},{"date":"2026-01-15","day":1000,"night":2000},{"date":"2026-01-16","day":400,"night":2100},{"date":"2026-01-17","day":600,"night":2400},{"date":"2026-01-18","day":400,"night":1600},{"date":"2026-01-19","day":600,"night":1500},{"date":"2026-01-20","day":600,"night":1500},{"date":"2026-01-21","day":500,"night":1500},{"date":"2026-01-22","day":600,"night":2000},{"date":"2026-01-23","day":800,"night":2200},{"date":"2026-01-24","day":500,"night":2500},{"date":"2026-01-25","day":500,"night":1500},{"date":"2026-01-26","day":700,"night":2000},{"date":"2026-01-27","day":700,"night":1400},{"date":"2026-01-28","day":500,"night":1500},{"date":"2026-01-29","day":500,"night":2000},{"date":"2026-01-30","day":600,"night":3400},{"date":"2026-01-31","day":500,"night":2000},{"date":"2026-02-01","day":400,"night":1600},{"date":"2026-02-02","day":600,"night":1700},{"date":"2026-02-03","day":600,"night":2000},{"date":"2026-02-04","day":600,"night":1400},{"date":"2026-02-05","day":600,"night":2100},{"date":"2026-02-06","day":500,"night":2000},{"date":"2026-02-07","day":300,"night":2000},{"date":"2026-02-08","day":400,"night":1400},{"date":"2026-02-09","day":600,"night":1700},{"date":"2026-02-10","day":500,"night":1600},{"date":"2026-02-11","day":700,"night":1500},{"date":"2026-02-12","day":500,"night":2100},{"date":"2026-02-13","day":600,"night":2200},{"date":"2026-02-14","day":500,"night":1500},{"date":"2026-02-15","day":500,"night":1400},{"date":"2026-02-16","day":600,"night":2000},{"date":"2026-02-17","day":600,"night":1400},{"date":"2026-03-20","day":400,"night":1500},{"date":"2026-03-21","day":300,"night":2200},{"date":"2026-03-22","day":400,"night":1600},{"date":"2026-03-23","day":500,"night":1500},{"date":"2026-03-24","day":400,"night":1700},{"date":"2026-03-25","day":500,"night":1300},{"date":"2026-03-26","day":500,"night":1700},{"date":"2026-03-27","day":400,"night":1300},{"date":"2026-03-28","day":500,"night":2000},{"date":"2026-03-29","day":400,"night":1600},{"date":"2026-03-30","day":700,"night":1800},{"date":"2026-03-31","day":500,"night":1500},{"date":"2026-04-01","day":700,"night":1300},{"date":"2026-04-02","day":600,"night":2400},{"date":"2026-04-03","day":600,"night":2100},{"date":"2026-04-04","day":600,"night":1700},{"date":"2026-04-05","day":400,"night":1300},{"date":"2026-04-06","day":600,"night":1500},{"date":"2026-04-07","day":700,"night":1300},{"date":"2026-04-08","day":700,"night":1500},{"date":"2026-04-09","day":500,"night":1700},{"date":"2026-04-10","day":600,"night":2400},{"date":"2026-04-11","day":500,"night":2100},{"date":"2026-04-12","day":400,"night":1600},{"date":"2026-04-13","day":700,"night":2300},{"date":"2026-04-14","day":600,"night":1700},{"date":"2026-04-15","day":600,"night":1500},{"date":"2026-04-16","day":600,"night":2400},{"date":"2026-04-17","day":600,"night":1700},{"date":"2026-04-18","day":400,"night":2000},{"date":"2026-04-19","day":400,"night":1300},{"date":"2026-04-20","day":600,"night":1500},{"date":"2026-04-21","day":500,"night":1500},{"date":"2026-04-22","day":600,"night":1300},{"date":"2026-04-23","day":600,"night":2400},{"date":"2026-04-24","day":500,"night":1700},{"date":"2026-04-25","day":400,"night":1800},{"date":"2026-04-26","day":400,"night":1500},{"date":"2026-04-27","day":700,"night":2000},{"date":"2026-04-28","day":600,"night":1500},{"date":"2026-04-29","day":600,"night":1300},{"date":"2026-04-30","day":700,"night":2000},{"date":"2026-05-01","day":600,"night":1700},{"date":"2026-05-02","day":400,"night":2000},{"date":"2026-05-03","day":400,"night":1400},{"date":"2026-05-04","day":700,"night":2000},{"date":"2026-05-05","day":500,"night":1700},{"date":"2026-05-06","day":700,"night":1500},{"date":"2026-05-07","day":600,"night":1700},{"date":"2026-05-08","day":600,"night":2400},{"date":"2026-05-09","day":600,"night":1700},{"date":"2026-05-10","day":400,"night":1300},{"date":"2026-05-11","day":600,"night":1500},{"date":"2026-05-12","day":700,"night":1300},{"date":"2026-05-13","day":600,"night":1500},{"date":"2026-05-14","day":600,"night":1700},{"date":"2026-05-15","day":600,"night":2400},{"date":"2026-05-16","day":400,"night":1700},{"date":"2026-05-17","day":400,"night":1300},{"date":"2026-05-18","day":500,"night":1400},{"date":"2026-05-19","day":600,"night":1500},{"date":"2026-05-20","day":500,"night":1300},{"date":"2026-05-21","day":600,"night":1500},{"date":"2026-05-22","day":500,"night":1700},{"date":"2026-05-23","day":500,"night":1500},{"date":"2026-05-24","day":500,"night":1300},{"date":"2026-05-25","day":500,"night":1700},{"date":"2026-05-26","day":400,"night":1500},{"date":"2026-05-27","day":300,"night":1200},{"date":"2026-05-28","day":300,"night":1700},{"date":"2026-05-29","day":400,"night":1700},{"date":"2026-05-30","day":300,"night":1800},{"date":"2026-05-31","day":300,"night":1300},{"date":"2026-06-01","day":500,"night":1700},{"date":"2026-06-02","day":600,"night":1600},{"date":"2026-06-03","day":700,"night":1500},{"date":"2026-06-04","day":600,"night":2400},{"date":"2026-06-05","day":700,"night":3000},{"date":"2026-06-06","day":400,"night":1700},{"date":"2026-06-07","day":500,"night":1500},{"date":"2026-06-08","day":700,"night":2000},{"date":"2026-06-09","day":600,"night":2000},{"date":"2026-06-10","day":500,"night":1500},{"date":"2026-06-11","day":600,"night":2300},{"date":"2026-06-12","day":600,"night":2600},{"date":"2026-06-13","day":600,"night":2700},{"date":"2026-06-14","day":400,"night":1600},{"date":"2026-06-15","day":500,"night":3000},{"date":"2026-06-16","day":700,"night":1700},{"date":"2026-06-17","day":600,"night":1500},{"date":"2026-06-18","day":600,"night":2400},{"date":"2026-06-19","day":700,"night":2800},{"date":"2026-06-20","day":600,"night":2400},{"date":"2026-06-21","day":600,"night":1700},{"date":"2026-06-22","day":800,"night":2200},{"date":"2026-06-23","day":600,"night":2000},{"date":"2026-06-24","day":700,"night":1300},{"date":"2026-06-25","day":600,"night":2000},{"date":"2026-06-26","day":800,"night":2000},{"date":"2026-06-27","day":700,"night":2000},{"date":"2026-06-28","day":700,"night":1500},{"date":"2026-06-29","day":600,"night":2000},{"date":"2026-06-30","day":700,"night":2000},{"date":"2026-07-01","day":700,"night":1300},{"date":"2026-07-02","day":700,"night":2000},{"date":"2026-07-03","day":800,"night":4000},{"date":"2026-07-04","day":500,"night":1500},{"date":"2026-07-05","day":500,"night":1300},{"date":"2026-07-06","day":700,"night":1300},{"date":"2026-07-07","day":800,"night":1500},{"date":"2026-07-08","day":700,"night":1500},{"date":"2026-07-09","day":600,"night":1700},{"date":"2026-07-10","day":600,"night":2000},{"date":"2026-07-11","day":400,"night":1400},{"date":"2026-07-12","day":400,"night":1300},{"date":"2026-07-13","day":600,"night":1400},{"date":"2026-07-14","day":600,"night":1300},{"date":"2026-07-15","day":600,"night":1300},{"date":"2026-07-16","day":900,"night":2100},{"date":"2026-07-17","day":700,"night":2000},{"date":"2026-07-18","day":600,"night":1700},{"date":"2026-07-19","day":500,"night":1300},{"date":"2026-07-20","day":700,"night":1500},{"date":"2026-07-21","day":700,"night":1500},{"date":"2026-07-22","day":700,"night":1300},{"date":"2026-07-23","day":800,"night":2200},{"date":"2026-07-24","day":800,"night":1600},{"date":"2026-07-25","day":500,"night":1600},{"date":"2026-07-26","day":500,"night":1400},{"date":"2026-07-27","day":700,"night":1500},{"date":"2026-07-28","day":800,"night":1500},{"date":"2026-07-29","day":700,"night":1400},{"date":"2026-07-30","day":700,"night":2100},{"date":"2026-07-31","day":700,"night":1800},{"date":"2026-08-01","day":500,"night":1700},{"date":"2026-08-02","day":600,"night":1500},{"date":"2026-08-03","day":800,"night":2200},{"date":"2026-08-04","day":700,"night":1500},{"date":"2026-08-05","day":700,"night":1300},{"date":"2026-08-06","day":900,"night":2100},{"date":"2026-08-07","day":700,"night":1500},{"date":"2026-08-08","day":500,"night":2000},{"date":"2026-08-09","day":400,"night":1300},{"date":"2026-08-10","day":700,"night":2000},{"date":"2026-08-11","day":800,"night":2000},{"date":"2026-08-12","day":600,"night":1500},{"date":"2026-08-13","day":700,"night":2300},{"date":"2026-08-14","day":700,"night":2000},{"date":"2026-08-15","day":600,"night":2000},{"date":"2026-08-16","day":600,"night":1500},{"date":"2026-08-17","day":800,"night":2200},{"date":"2026-08-18","day":700,"night":2300},{"date":"2026-08-19","day":700,"night":1500},{"date":"2026-08-20","day":600,"night":1700},{"date":"2026-08-21","day":700,"night":2300},{"date":"2026-08-22","day":500,"night":2500},{"date":"2026-08-23","day":600,"night":1400},{"date":"2026-08-24","day":700,"night":1700},{"date":"2026-08-25","day":700,"night":2000},{"date":"2026-08-26","day":800,"night":2300},{"date":"2026-08-27","day":800,"night":2500},{"date":"2026-08-28","day":500,"night":3000},{"date":"2026-08-29","day":700,"night":2300},{"date":"2026-08-30","day":800,"night":1500},{"date":"2026-08-31","day":700,"night":1700},{"date":"2026-09-01","day":900,"night":3100},{"date":"2026-09-02","day":700,"night":1500},{"date":"2026-09-03","day":600,"night":2400},{"date":"2026-09-04","day":700,"night":2500},{"date":"2026-09-05","day":500,"night":2600},{"date":"2026-09-06","day":500,"night":1500},{"date":"2026-09-07","day":700,"night":2000},{"date":"2026-09-08","day":700,"night":2300},{"date":"2026-09-09","day":700,"night":1700},{"date":"2026-09-10","day":700,"night":2500},{"date":"2026-09-11","day":700,"night":2500},{"date":"2026-09-12","day":600,"night":3000},{"date":"2026-09-13","day":600,"night":1400},{"date":"2026-09-14","day":800,"night":1700},{"date":"2026-09-15","day":800,"night":2700},{"date":"2026-09-16","day":1000,"night":1500},{"date":"2026-09-17","day":700,"night":2300},{"date":"2026-09-18","day":600,"night":1900},{"date":"2026-09-19","day":600,"night":3400},{"date":"2026-09-20","day":500,"night":1500},{"date":"2026-09-21","day":700,"night":2400},{"date":"2026-09-22","day":800,"night":2700},{"date":"2026-09-23","day":700,"night":2300},{"date":"2026-09-24","day":900,"night":2100},{"date":"2026-09-25","day":1000,"night":3000},{"date":"2026-09-26","day":600,"night":2600},{"date":"2026-09-27","day":600,"night":1500},{"date":"2026-09-28","day":700,"night":1700},{"date":"2026-09-29","day":800,"night":3200},{"date":"2026-09-30","day":600,"night":1700},{"date":"2026-10-01","day":800,"night":2700},{"date":"2026-10-02","day":700,"night":2700},{"date":"2026-10-03","day":500,"night":3300},{"date":"2026-10-04","day":700,"night":1500},{"date":"2026-10-05","day":700,"night":2300},{"date":"2026-10-06","day":800,"night":2500},{"date":"2026-10-07","day":900,"night":2100},{"date":"2026-10-08","day":700,"night":2300},{"date":"2026-10-09","day":700,"night":2300},{"date":"2026-10-10","day":600,"night":3700},{"date":"2026-10-11","day":400,"night":2300},{"date":"2026-10-12","day":800,"night":2500},{"date":"2026-10-13","day":700,"night":3100},{"date":"2026-10-14","day":700,"night":1800},{"date":"2026-10-15","day":700,"night":2700},{"date":"2026-10-16","day":700,"night":3500},{"date":"2026-10-17","day":500,"night":4000},{"date":"2026-10-18","day":500,"night":1700},{"date":"2026-10-19","day":800,"night":2400},{"date":"2026-10-20","day":700,"night":3000},{"date":"2026-10-21","day":900,"night":2200},{"date":"2026-10-22","day":700,"night":2600},{"date":"2026-10-23","day":800,"night":3000},{"date":"2026-10-24","day":600,"night":3400},{"date":"2026-10-25","day":600,"night":2700},{"date":"2026-10-26","day":700,"night":3000},{"date":"2026-10-27","day":700,"night":3000},{"date":"2026-10-28","day":700,"night":2300},{"date":"2026-10-29","day":800,"night":2700},{"date":"2026-10-30","day":900,"night":3000},{"date":"2026-10-31","day":500,"night":3000},{"date":"2026-11-01","day":700,"night":2300},{"date":"2026-11-02","day":700,"night":2800},{"date":"2026-11-03","day":800,"night":2800},{"date":"2026-11-04","day":800,"night":2200},{"date":"2026-11-05","day":800,"night":2800},{"date":"2026-11-06","day":700,"night":4000},{"date":"2026-11-07","day":600,"night":3400},{"date":"2026-11-08","day":600,"night":2000},{"date":"2026-11-09","day":1000,"night":2500},{"date":"2026-11-10","day":700,"night":3300},{"date":"2026-11-11","day":800,"night":2200},{"date":"2026-11-12","day":700,"night":2800},{"date":"2026-11-13","day":800,"night":2800},{"date":"2026-11-14","day":500,"night":3500},{"date":"2026-11-15","day":500,"night":2300},{"date":"2026-11-16","day":800,"night":2900},{"date":"2026-11-17","day":900,"night":3500},{"date":"2026-11-18","day":800,"night":2300},{"date":"2026-11-19","day":700,"night":3000},{"date":"2026-11-20","day":800,"night":3400},{"date":"2026-11-21","day":600,"night":3000},{"date":"2026-11-22","day":500,"night":2500},{"date":"2026-11-23","day":800,"night":3200},{"date":"2026-11-24","day":800,"night":3500},{"date":"2026-11-25","day":900,"night":2600},{"date":"2026-11-26","day":800,"night":3200}];
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+        return [...INITIAL_DATA];
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...INITIAL_DATA];
+      } catch (e) {
+        return [...INITIAL_DATA];
+      }
+    }
+
+    function saveData(arr) {
+      arr.sort((a, b) => b.date.localeCompare(a.date));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      renderTable();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    const entryDateEl = document.getElementById('entryDate');
+    const dayValEl = document.getElementById('dayVal');
+    const nightValEl = document.getElementById('nightVal');
+    const liveTotalEl = document.getElementById('liveTotal');
+    const filterMonthEl = document.getElementById('filterMonth');
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    entryDateEl.value = todayStr;
+
+    function updateLiveTotal() {
+      const d = parseFloat(dayValEl.value) || 0;
+      const n = parseFloat(nightValEl.value) || 0;
+      liveTotalEl.textContent = (d + n).toLocaleString();
+    }
+
+    dayValEl.addEventListener('input', updateLiveTotal);
+    nightValEl.addEventListener('input', updateLiveTotal);
+
+    function checkExistingDate() {
+      const data = loadData();
+      const existing = data.find(r => r.date === entryDateEl.value);
+      if (existing) {
+        dayValEl.value = existing.day;
+        nightValEl.value = existing.night;
+        document.getElementById('formTitle').textContent = 'Editing Existing Date';
+        document.getElementById('saveBtn').textContent = 'Update Entry';
+      } else {
+        dayValEl.value = '';
+        nightValEl.value = '';
+        document.getElementById('formTitle').textContent = 'Add / Edit Daily Entry';
+        document.getElementById('saveBtn').textContent = 'Save Entry';
+      }
+      updateLiveTotal();
+    }
+
+    entryDateEl.addEventListener('change', checkExistingDate);
+
+    document.getElementById('entryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = entryDateEl.value;
+      const day = parseFloat(dayValEl.value) || 0;
+      const night = parseFloat(nightValEl.value) || 0;
+      if (!date) return;
+
+      const data = loadData();
+      const idx = data.findIndex(r => r.date === date);
+      if (idx >= 0) {
+        data[idx] = { date, day, night };
+        showToast('Entry updated for ' + date);
+      } else {
+        data.push({ date, day, night });
+        showToast('Entry added for ' + date);
+      }
+      saveData(data);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      dayValEl.value = '';
+      nightValEl.value = '';
+      document.getElementById('formTitle').textContent = 'Add / Edit Daily Entry';
+      document.getElementById('saveBtn').textContent = 'Save Entry';
+      updateLiveTotal();
+    });
+
+    function editRow(date) {
+      const data = loadData();
+      const rec = data.find(r => r.date === date);
+      if (!rec) return;
+      entryDateEl.value = rec.date;
+      dayValEl.value = rec.day;
+      nightValEl.value = rec.night;
+      document.getElementById('formTitle').textContent = 'Editing: ' + rec.date;
+      document.getElementById('saveBtn').textContent = 'Update Entry';
+      updateLiveTotal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteRow(date) {
+      if (!confirm('Delete record for ' + date + '?')) return;
+      const data = loadData().filter(r => r.date !== date);
+      saveData(data);
+      showToast('Deleted ' + date);
+    }
+
+    filterMonthEl.addEventListener('change', renderTable);
+
+    function renderTable() {
+      const data = loadData().sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('recordCountBadge').textContent = data.length + ' total days';
+      const fMonth = filterMonthEl.value;
+      const filtered = fMonth ? data.filter(r => r.date.startsWith(fMonth)) : data;
+
+      const tbody = document.getElementById('recordsBody');
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td>${r.date}</td>
+          <td class="num">${Number(r.day).toLocaleString()}</td>
+          <td class="num">${Number(r.night).toLocaleString()}</td>
+          <td class="num" style="font-weight:700;color:#10b981;">${(Number(r.day) + Number(r.night)).toLocaleString()}</td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="btn-edit" onclick="editRow('${r.date}')">Edit</button>
+            <button class="btn-danger" onclick="deleteRow('${r.date}')">Del</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportJSON() {
+      const data = loadData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tycoon-inc-data.json';
+      a.click();
+    }
+
+    function exportCSV() {
+      const data = loadData().sort((a, b) => a.date.localeCompare(b.date));
+      const rows = [['Date', 'Day', 'Night', 'Total']];
+      data.forEach(r => rows.push([r.date, r.day, r.night, Number(r.day) + Number(r.night)]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tycoon-inc-data.csv';
+      a.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result;
+          let imported = [];
+          if (file.name.endsWith('.json')) {
+            imported = JSON.parse(text);
+          } else {
+            const lines = text.split(/\r?\n/).slice(1);
+            lines.forEach(line => {
+              const [date, day, night] = line.split(',');
+              if (date && date.trim()) {
+                imported.push({
+                  date: date.trim(),
+                  day: parseFloat(day) || 0,
+                  night: parseFloat(night) || 0
+                });
+              }
+            });
+          }
+          if (!Array.isArray(imported) || imported.length === 0) throw new Error('Invalid format');
+          const current = loadData();
+          const map = new Map(current.map(r => [r.date, r]));
+          imported.forEach(r => {
+            if (r.date) map.set(r.date, { date: r.date, day: Number(r.day) || 0, night: Number(r.night) || 0 });
+          });
+          saveData(Array.from(map.values()));
+          showToast('Imported ' + imported.length + ' records!');
+        } catch (err) {
+          alert('Import failed: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) renderTable();
+    });
+
+    checkExistingDate();
+    renderTable();
+  </script>
+</body>
+</html>
